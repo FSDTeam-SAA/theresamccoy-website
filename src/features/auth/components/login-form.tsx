@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
+import { getDashboardUrl } from "@/lib/dashboard-url";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -67,7 +68,14 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
       }
 
       let destination = "/";
-      if (callbackUrl) {
+      if (!callbackUrl) {
+        // No explicit return path: send the user to their role's dashboard.
+        const dashboardUrl = getDashboardUrl((await getSession())?.user?.role);
+        if (dashboardUrl) {
+          window.location.assign(dashboardUrl);
+          return;
+        }
+      } else {
         try {
           const url = new URL(callbackUrl, window.location.origin);
           if (

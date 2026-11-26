@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { SESSION_COOKIE } from "@/lib/auth-cookies";
 
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -29,7 +30,7 @@ export async function proxy(request: NextRequest) {
   let response: NextResponse;
   const { pathname } = request.nextUrl;
   if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
-    const token = await getToken({ req: request });
+    const token = await getToken({ req: request, cookieName: SESSION_COOKIE });
     if (!token || token.error === "RefreshAccessTokenError") {
       const callbackUrl = encodeURIComponent(pathname);
       response = NextResponse.redirect(

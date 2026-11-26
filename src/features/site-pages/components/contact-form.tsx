@@ -7,6 +7,8 @@ import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import styles from "../site-pages.module.css";
+import { errorMessage } from "@/features/auth/api/auth.api";
+import { submitContactMessage } from "../api/contact.api";
 
 export const CONTACT_EMAIL = "bookkeeper11@gmail.com";
 
@@ -32,11 +34,14 @@ const fields = [
 ] as const;
 
 export function ContactForm() {
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  );
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    reset,
+    formState: { errors, isSubmitting },
   } = useForm<ContactValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -48,25 +53,23 @@ export function ContactForm() {
     },
   });
 
-  // No contact API exists yet, so a valid submission opens the visitor's mail
-  // client addressed to the team instead of silently dropping the message.
-  const onSubmit = (values: ContactValues) => {
-    const body = [
-      `Name: ${values.firstName} ${values.lastName}`,
-      `Email: ${values.email}`,
-      values.phone ? `Phone: ${values.phone}` : "",
-      "",
-      values.message,
-    ]
-      .filter((line, index) => line || index === 3)
-      .join("\n");
-    const subject = `Website enquiry from ${values.firstName} ${values.lastName}`;
-    window.location.assign(
-      `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-        subject,
-      )}&body=${encodeURIComponent(body)}`,
-    );
-    setSent(true);
+  const onSubmit = async (values: ContactValues) => {
+    setStatus(null);
+    try {
+      await submitContactMessage({
+        fullName: `${values.firstName} ${values.lastName}`.trim(),
+        email: values.email,
+        phoneNumber: values.phone || undefined,
+        message: values.message,
+      });
+      reset();
+      setStatus({
+        ok: true,
+        text: "Thanks! Your message has been sent. We'll get back to you soon.",
+      });
+    } catch (error) {
+      setStatus({ ok: false, text: errorMessage(error) });
+    }
   };
 
   return (
@@ -74,6 +77,7 @@ export function ContactForm() {
       className={styles.contactForm}
       onSubmit={handleSubmit(onSubmit)}
       noValidate
+      aria-busy={isSubmitting}
       aria-labelledby="contact-form-heading"
     >
       <h2 id="contact-form-heading">Your Information</h2>
@@ -122,13 +126,18 @@ export function ContactForm() {
           )}
         </div>
       </div>
-      <button type="submit" className={styles.contactSubmit}>
-        Submit
+      <button
+        type="submit"
+        className={styles.contactSubmit}
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? "Sending…" : "Submit"}
       </button>
-      <p className={styles.contactStatus} role="status">
-        {sent
-          ? "Your email app should open with your message ready to send."
-          : ""}
+      <p
+        className={styles.contactStatus}
+        role={status && !status.ok ? "alert" : "status"}
+      >
+        {status?.text ?? ""}
       </p>
     </form>
   );
