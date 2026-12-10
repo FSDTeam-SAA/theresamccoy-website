@@ -7,10 +7,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { assets, questions } from "../constants";
+import { assets } from "../constants";
+import { DEFAULT_FAQ, type FaqItem } from "../lib/faq";
 import styles from "../landing.module.css";
 
-export function LandingFaq() {
+export function LandingFaq({ items = DEFAULT_FAQ }: { items?: FaqItem[] }) {
   return (
     <section
       className={`${styles.content} ${styles.faq}`}
@@ -38,8 +39,11 @@ export function LandingFaq() {
           defaultValue="question-0"
           className={styles.accordion}
         >
-          {questions.map((question, index) => (
-            <AccordionItem value={`question-${index}`} key={question}>
+          {items.map(({ question, answer }, index) => (
+            <AccordionItem
+              value={`question-${index}`}
+              key={`${index}-${question}`}
+            >
               <AccordionTrigger className={styles.faqTrigger}>
                 {question}
                 <span className={styles.faqIndicator} aria-hidden="true">
@@ -60,13 +64,7 @@ export function LandingFaq() {
                 </span>
               </AccordionTrigger>
               <AccordionContent className={styles.faqAnswer}>
-                {index === 0 ? (
-                  "We offer complete residential and commercial construction services, including site preparation, foundation work, welding & fabrication, structural construction, and project management from start to finish."
-                ) : (
-                  <a href="#contact">
-                    Contact our team to discuss your project.
-                  </a>
-                )}
+                {answer}
               </AccordionContent>
             </AccordionItem>
           ))}

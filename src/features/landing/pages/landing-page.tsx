@@ -3,7 +3,7 @@ import { Marketplace } from "../components/marketplace";
 import { Evidence } from "../components/evidence";
 import { Testimonials } from "../components/testimonials";
 import { Certification, Training } from "../components/training";
-import { LandingFaq } from "../components/landing-faq";
+import { LandingFaqSection } from "../components/landing-faq-section";
 import { LandingFooter } from "../components/landing-footer";
 import styles from "../landing.module.css";
 
@@ -20,7 +20,7 @@ export function LandingPage() {
         <Testimonials />
         <Training />
         <Certification />
-        <LandingFaq />
+        <LandingFaqSection />
       </main>
       <LandingFooter />
     </div>

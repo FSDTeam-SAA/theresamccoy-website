@@ -2242,3 +2242,42 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Live course catalog and pricing plans (training page). */
+.catalog {
+  padding-block: 80px;
+}
+.catalogGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  margin: 40px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.catalogCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-brand-100, #d8e4e2);
+  border-radius: 12px;
+  background: #fff;
+}
+.catalogCard h3 {
+  margin: 4px 0;
+}
+.catalogCard small {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+.catalogPhoto {
+  position: relative;
+  height: 180px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.catalogPhoto img {
+  object-fit: cover;
+}

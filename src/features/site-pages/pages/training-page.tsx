@@ -5,6 +5,7 @@ import { LandingHeader } from "@/features/landing/components/landing-header";
 import { Certification } from "@/features/landing/components/training";
 import { pageAssets } from "../assets";
 import { SiteShell } from "../components/site-shell";
+import { CourseCatalog, PricingPlans } from "../components/training-catalog";
 import styles from "../site-pages.module.css";
 
 const steps = [
@@ -251,6 +252,8 @@ export function TrainingPage() {
           </ol>
         </div>
       </section>
+      <CourseCatalog />
+      <PricingPlans />
       <Certification />
     </SiteShell>
   );

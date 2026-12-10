@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { assets, navigation } from "../constants";
+import { AuthLinks } from "./auth-links";
 import styles from "../landing.module.css";
 
 export function LandingHeader({
@@ -45,9 +46,7 @@ export function LandingHeader({
         ))}
       </nav>
       <div className={styles.headerActions}>
-        <Link className={styles.signIn} href="/login" prefetch={false}>
-          Sign In
-        </Link>
+        <AuthLinks className={styles.signIn} />
         <Button asChild className={styles.pill}>
           <Link href="/marketplace">Get Started</Link>
         </Button>
@@ -81,9 +80,7 @@ export function LandingHeader({
               {label}
             </Link>
           ))}
-          <Link href="/login" prefetch={false}>
-            Sign In
-          </Link>
+          <AuthLinks onNavigate={() => setMenuOpen(false)} />
         </nav>
       )}
     </header>

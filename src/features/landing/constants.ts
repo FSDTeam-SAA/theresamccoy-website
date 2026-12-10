@@ -115,11 +115,3 @@ export const tiers = [
     featured: false,
   },
 ] as const;
-
-export const questions = [
-  "What construction services do you provide?",
-  "Do you work on both residential and commercial projects?",
-  "Can I request a free project estimate?",
-  "What is your construction process?",
-  "Do you provide site preparation and foundation services?",
-] as const;
