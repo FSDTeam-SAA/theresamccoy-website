@@ -1,6 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { LandingHeader } from "./landing-header";
 import { LandingFaq } from "./landing-faq";
+
+// The header reads the session; these tests are about navigation behaviour.
+jest.mock("next-auth/react", () => ({
+  useSession: () => ({ data: null, status: "unauthenticated" }),
+  signOut: jest.fn(),
+}));
 import { Testimonials } from "./testimonials";
 
 describe("landing page interactions", () => {
@@ -27,13 +33,13 @@ describe("landing page interactions", () => {
   it("allows the initially expanded FAQ to close and another to open", () => {
     render(<LandingFaq />);
     const first = screen.getByRole("button", {
-      name: "What construction services do you provide?",
+      name: "How are bookkeepers vetted?",
     });
     expect(first).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(first);
     expect(first).toHaveAttribute("aria-expanded", "false");
     const next = screen.getByRole("button", {
-      name: "Can I request a free project estimate?",
+      name: "What does it cost to hire through the marketplace?",
     });
     fireEvent.click(next);
     expect(next).toHaveAttribute("aria-expanded", "true");

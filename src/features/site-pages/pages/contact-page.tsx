@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { LandingHeader } from "@/features/landing/components/landing-header";
-import { LandingFaq } from "@/features/landing/components/landing-faq";
+import { LandingFaqSection } from "@/features/landing/components/landing-faq-section";
 import { Certification } from "@/features/landing/components/training";
 import { pageAssets } from "../assets";
 import { CONTACT_EMAIL, ContactForm } from "../components/contact-form";
@@ -91,7 +91,7 @@ export function ContactPage() {
           <ContactForm />
         </div>
       </section>
-      <LandingFaq />
+      <LandingFaqSection />
       <Certification />
     </SiteShell>
   );
