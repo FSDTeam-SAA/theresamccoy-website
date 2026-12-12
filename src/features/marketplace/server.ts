@@ -25,9 +25,9 @@ export class PublicApiError extends Error {
   }
 }
 
-type Envelope<T, M = BookkeeperPage["meta"]> = { data: T; meta?: M };
+export type Envelope<T, M = BookkeeperPage["meta"]> = { data: T; meta?: M };
 
-async function publicGet<T, M = BookkeeperPage["meta"]>(
+export async function publicGet<T, M = BookkeeperPage["meta"]>(
   path: string,
   params: Record<string, string | number | undefined> = {},
   revalidate = 60,
@@ -160,7 +160,7 @@ export type PageContent = {
  * unpublished (404) or on any failure, so callers fall back to static copy.
  */
 export async function fetchPageContent(
-  slug: "home" | "about" | "training" | "apply" | "contact",
+  slug: "home" | "about" | "training" | "apply" | "contact" | "services",
 ): Promise<PageContent | null> {
   try {
     return (

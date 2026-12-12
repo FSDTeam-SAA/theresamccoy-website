@@ -3,7 +3,7 @@
  *
  * The backend verifies the token from the `x-recaptcha-token` header and
  * checks the action name, so pass the action that route expects:
- * register | contact | business_intake | bookkeeper_application.
+ * register | contact | business_intake | bookkeeper_application | newsletter.
  *
  * Without NEXT_PUBLIC_RECAPTCHA_SITE_KEY (local dev) no script is loaded and
  * no header is sent; the backend skips the check when it has no secret.
@@ -12,7 +12,11 @@
 export const RECAPTCHA_HEADER = "x-recaptcha-token";
 
 export type RecaptchaAction =
-  "register" | "contact" | "business_intake" | "bookkeeper_application";
+  | "register"
+  | "contact"
+  | "business_intake"
+  | "bookkeeper_application"
+  | "newsletter";
 
 type Grecaptcha = {
   ready(callback: () => void): void;

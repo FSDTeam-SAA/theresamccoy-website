@@ -13,7 +13,14 @@ export function LandingHeader({
   active = "Home",
   light = false,
 }: {
-  active?: "Home" | "About" | "Marketplace" | "Training" | "Apply" | "Contact";
+  active?:
+    | "Home"
+    | "About"
+    | "Marketplace"
+    | "Training"
+    | "Blog"
+    | "Apply"
+    | "Contact";
   light?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);

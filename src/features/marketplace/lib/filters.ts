@@ -31,7 +31,7 @@ export const INDUSTRIES = [
   { label: "SaaS & Technology", value: "SaaS" },
   { label: "Real Estate & Property", value: "Real Estate" },
   { label: "Healthcare & Allied Health", value: "Healthcare" },
-  { label: "Non-profits & Charities", value: "Non-profit" },
+  { label: "Non-profits & Charities", value: "Nonprofit" },
   { label: "Construction & Trades", value: "Construction" },
 ] as const;
 

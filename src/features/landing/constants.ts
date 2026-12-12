@@ -52,6 +52,7 @@ export const navigation = [
   { label: "About", href: "/about" },
   { label: "Marketplace", href: "/marketplace" },
   { label: "Training", href: "/training" },
+  { label: "Blog", href: "/blog" },
   { label: "Apply", href: "/apply" },
   { label: "Contact", href: "/contact" },
 ] as const;

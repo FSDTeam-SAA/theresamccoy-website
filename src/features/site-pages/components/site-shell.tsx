@@ -10,7 +10,7 @@ export function SiteShell({
   children,
   header = true,
 }: {
-  active: "About" | "Marketplace" | "Training" | "Apply" | "Contact";
+  active: "About" | "Marketplace" | "Training" | "Blog" | "Apply" | "Contact";
   children: ReactNode;
   header?: boolean;
 }) {
