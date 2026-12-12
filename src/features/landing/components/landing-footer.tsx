@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { NewsletterSignup } from "@/features/content/newsletter-signup";
 import { assets, navigation } from "../constants";
 import styles from "../landing.module.css";
 
@@ -49,6 +50,7 @@ export function LandingFooter({
                 </span>
               ))}
             </div>
+            <NewsletterSignup />
           </div>
           <div>
             <h3>Website</h3>
@@ -60,6 +62,7 @@ export function LandingFooter({
                 navigation[2],
                 navigation[4],
                 navigation[5],
+                navigation[6],
               ].map(({ label, href }) => (
                 <Link key={label} href={href}>
                   {label}
@@ -72,8 +75,12 @@ export function LandingFooter({
             <nav aria-label="Support" className={styles.footerLinks}>
               <Link href="/apply">Bookkeeper</Link>
               <Link href="/marketplace">Explore</Link>
+              <Link href="/services">Services</Link>
+              <Link href="/resources">Resources</Link>
+              <Link href="/verify">Verify a certificate</Link>
             </nav>
           </div>
+
           <div className={styles.footerContact}>
             <h3>Contact</h3>
             <address className={`${styles.contactList} not-italic`}>

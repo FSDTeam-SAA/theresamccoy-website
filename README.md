@@ -85,6 +85,12 @@ Before opening a PR: `npm run lint && npm run type-check && npm test && npm run 
 | Training                                            | `/training`                                                                 | Marketing copy, plus live courses (`GET /course/catalog/public`) and plans (`GET /subscribe`)                                                   |
 | FAQ                                                 | home, contact, profile pages                                                | **CMS**: `GET /content/home` → section `faq` (items: title = question, description = answer). Built-in answers until an admin publishes content |
 | Contact                                             | `/contact`                                                                  | `POST /contact` (reCAPTCHA)                                                                                                                     |
+| Blog | `/blog`, `/blog/[slug]` | **API**: `GET /blog`, `GET /blog/:slug`. Markdown bodies are rendered by a safe built-in renderer (no raw HTML); https images and links only |
+| Resources | `/resources` | **API**: `GET /blog?type=resource`; the download link comes from the post |
+| Services | `/services` | **CMS**: `GET /content/services` (section key `services`), with built-in copy until published |
+| Verify a certificate | `/verify`, `/verify/[id]` | **API**: `GET /certificate/verify/:id` (never cached; no contact details shown) |
+| Newsletter | footer form, `/newsletter/confirm`, `/newsletter/unsubscribe` | **API**: `POST /newsletter/subscribe` (reCAPTCHA action `newsletter`), `GET /newsletter/confirm|unsubscribe?token=` (double opt-in) |
+| Sitemap | `/sitemap.xml` | Static pages plus every published post |
 | Sign up / log in / verify email / password recovery | `/signup`, `/login`, `/verify-email`, `/forgot-password`, `/reset-password` | API auth routes                                                                                                                                 |
 | Landing, About, Apply                               | `/`, `/about`, `/apply`                                                     | Static marketing content                                                                                                                        |
 
