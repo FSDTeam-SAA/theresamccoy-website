@@ -1,7 +1,8 @@
 /**
- * FAQ content. Editable in the admin CMS as the `faq` section of the `home`
- * page (each item: title = question, description = answer); the fallback below
- * is used until an admin publishes content.
+ * FAQ content. Editable in the admin CMS as the `faq` section of the `faq`
+ * page (each item: title = question, description = answer). The `faq` section
+ * of the `home` page is read next (where FAQs were kept first), then the
+ * fallback below, which is used until an admin publishes content.
  */
 export type FaqItem = { question: string; answer: string };
 
@@ -48,4 +49,27 @@ export function faqFromSections(sections?: ContentSection[]): FaqItem[] | null {
         : [],
     );
   return items?.length ? items : null;
+}
+
+/** CMS `faq` page, then `home` page, then the built-in questions. */
+export function resolveFaq(
+  faqSections?: ContentSection[],
+  homeSections?: ContentSection[],
+): FaqItem[] {
+  return (
+    faqFromSections(faqSections) ?? faqFromSections(homeSections) ?? DEFAULT_FAQ
+  );
+}
+
+/** schema.org `FAQPage` for the questions shown on the page. */
+export function faqJsonLd(items: FaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
 }

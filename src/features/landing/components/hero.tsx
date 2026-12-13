@@ -1,16 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { CmsHero } from "@/features/site-pages/lib/cms";
+import { renderInline } from "@/lib/markdown";
 import { assets } from "../constants";
 import { LandingHeader } from "./landing-header";
 import styles from "../landing.module.css";
 
-export function Hero() {
+/** Home hero; CMS `home` → `hero` overrides the Figma copy and photo. */
+export function Hero({ hero = {} }: { hero?: CmsHero }) {
   return (
     <section className={styles.hero} id="home" aria-labelledby="hero-heading">
       <Image
         className={styles.heroPhoto}
-        src={assets.hero}
+        src={hero.imageUrl ?? assets.hero}
         alt=""
         fill
         priority
@@ -22,9 +25,17 @@ export function Hero() {
         <h1
           id="hero-heading"
           className={styles.heroTitle}
-          aria-label="The Bookkeeper Your Business Has Been Waiting For"
+          aria-label={
+            hero.title
+              ? undefined
+              : "The Bookkeeper Your Business Has Been Waiting For"
+          }
         >
-          The Bookkeeper<em>Your Business</em> Has Been Waiting For
+          {hero.title ?? (
+            <>
+              The Bookkeeper<em>Your Business</em> Has Been Waiting For
+            </>
+          )}
           <Image
             src={assets.heroUnderline}
             alt=""
@@ -35,9 +46,9 @@ export function Hero() {
           />
         </h1>
         <p className={styles.heroDescription}>
-          MyCPA OnCall connects business owners with fully vetted bookkeeping
-          professionals every one of whom has been assessed, scored, trained,
-          mentored, and approved before they ever appear in the marketplace.
+          {hero.description
+            ? renderInline(hero.description)
+            : "MyCPA OnCall connects business owners with fully vetted bookkeeping professionals every one of whom has been assessed, scored, trained, mentored, and approved before they ever appear in the marketplace."}
         </p>
         <div className={styles.heroButtons}>
           <Button asChild className={styles.pill}>

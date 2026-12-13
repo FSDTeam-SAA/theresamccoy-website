@@ -13,6 +13,7 @@ export function LandingHeader({
   active = "Home",
   light = false,
 }: {
+  /** Navigation item marked as the current page; `null` for none. */
   active?:
     | "Home"
     | "About"
@@ -20,7 +21,8 @@ export function LandingHeader({
     | "Training"
     | "Blog"
     | "Apply"
-    | "Contact";
+    | "Contact"
+    | null;
   light?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);

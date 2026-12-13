@@ -2,23 +2,43 @@ import Image from "next/image";
 import { LandingHeader } from "@/features/landing/components/landing-header";
 import { LandingFaqSection } from "@/features/landing/components/landing-faq-section";
 import { Certification } from "@/features/landing/components/training";
+import { assets } from "@/features/landing/constants";
+import { fetchPageContent } from "@/features/marketplace/server";
+import { renderInline } from "@/lib/markdown";
 import { pageAssets } from "../assets";
-import { CONTACT_EMAIL, ContactForm } from "../components/contact-form";
+import { ContactForm } from "../components/contact-form";
 import { SiteShell } from "../components/site-shell";
+import {
+  contactFromSections,
+  heroFromSections,
+  type SocialPlatform,
+} from "../lib/cms";
 import styles from "../site-pages.module.css";
 
-const socials = [
-  ["Instagram", pageAssets.contactInstagram],
-  ["Facebook", pageAssets.contactFacebook],
-  ["LinkedIn", pageAssets.contactLinkedin],
-] as const;
+const socialIcons: Record<SocialPlatform, string> = {
+  Facebook: pageAssets.contactFacebook,
+  X: assets.x,
+  Instagram: pageAssets.contactInstagram,
+  LinkedIn: pageAssets.contactLinkedin,
+  YouTube: assets.youtube,
+};
 
-export function ContactPage() {
+/**
+ * Contact page. Hero copy comes from CMS `contact` → `hero`; address, email,
+ * phone and social links from `details` / `social` (each hidden when absent).
+ */
+export async function ContactPage() {
+  const sections = (await fetchPageContent("contact"))?.sections;
+  const hero = heroFromSections(sections);
+  const { details, socials } = contactFromSections(sections);
+  const hasDetails = Boolean(
+    details.address?.length || details.email || details.phone || socials.length,
+  );
   return (
     <SiteShell active="Contact" header={false}>
       <section className={styles.contactHero}>
         <Image
-          src={pageAssets.contactHero}
+          src={hero.imageUrl ?? pageAssets.contactHero}
           alt=""
           fill
           sizes="100vw"
@@ -31,9 +51,13 @@ export function ContactPage() {
           <div className={styles.contactInfo}>
             <div className={styles.contactIntro}>
               <h1>
-                You Have Questions
-                <br />
-                <em>We Have Answers</em>
+                {hero.title ?? (
+                  <>
+                    You Have Questions
+                    <br />
+                    <em>We Have Answers</em>
+                  </>
+                )}
                 <Image
                   src={pageAssets.trainingHeroLine}
                   alt=""
@@ -43,50 +67,72 @@ export function ContactPage() {
                 />
               </h1>
               <p>
-                Discover experiences you dont find anywhere else
-                <br />
-                thoughtfully designed to help you
+                {hero.description
+                  ? renderInline(hero.description)
+                  : "Questions about hiring a bookkeeper or joining the marketplace? Send us a message and our team will get back to you."}
               </p>
             </div>
-            <div className={styles.contactDetails}>
-              <div>
-                <h2>Location</h2>
-                <address>
-                  Ocean Breeze Resort
-                  <br />
-                  245 Sunset Avenue
-                  <br />
-                  Phuket 83100
-                  <br />
-                  Thailand
-                </address>
+            {hasDetails ? (
+              <div className={styles.contactDetails}>
+                {details.address?.length ? (
+                  <div>
+                    <h2>Location</h2>
+                    <address>
+                      {details.address.map((line, index) => (
+                        <span key={index}>
+                          {index > 0 ? <br /> : null}
+                          {line}
+                        </span>
+                      ))}
+                    </address>
+                  </div>
+                ) : null}
+                {socials.length ? (
+                  <div>
+                    <h2>Social Media</h2>
+                    <ul>
+                      {socials.map(({ platform, url }) => (
+                        <li key={platform}>
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${platform} (opens in new tab)`}
+                            className="inline-flex items-center gap-[10px]"
+                          >
+                            <span className={styles.contactSocialIcon}>
+                              <Image
+                                src={socialIcons[platform]}
+                                alt=""
+                                width={12}
+                                height={12}
+                              />
+                            </span>
+                            {platform}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {details.email ? (
+                  <div>
+                    <h2>Email</h2>
+                    <p>
+                      <a href={`mailto:${details.email}`}>{details.email}</a>
+                    </p>
+                  </div>
+                ) : null}
+                {details.phone && details.phoneHref ? (
+                  <div>
+                    <h2>Contact</h2>
+                    <p>
+                      <a href={details.phoneHref}>{details.phone}</a>
+                    </p>
+                  </div>
+                ) : null}
               </div>
-              <div>
-                <h2>Social Media</h2>
-                <ul>
-                  {socials.map(([name, src]) => (
-                    <li key={name}>
-                      <span className={styles.contactSocialIcon}>
-                        <Image src={src} alt="" width={12} height={12} />
-                      </span>
-                      {name}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h2>Email</h2>
-                <p>
-                  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-                </p>
-              </div>
-              <div>
-                <h2>Contact</h2>
-                <p>
-                  <a href="tel:+3665229612">+3665229612</a>
-                </p>
-              </div>
-            </div>
+            ) : null}
           </div>
           <ContactForm />
         </div>

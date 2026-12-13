@@ -10,7 +10,9 @@ export function SiteShell({
   children,
   header = true,
 }: {
-  active: "About" | "Marketplace" | "Training" | "Blog" | "Apply" | "Contact";
+  /** Navigation item for this page; `null` for pages outside the main menu. */
+  active:
+    "About" | "Marketplace" | "Training" | "Blog" | "Apply" | "Contact" | null;
   children: ReactNode;
   header?: boolean;
 }) {

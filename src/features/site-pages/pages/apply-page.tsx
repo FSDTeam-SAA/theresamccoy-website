@@ -1,8 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Certification } from "@/features/landing/components/training";
+import { fetchPageContent } from "@/features/marketplace/server";
+import { renderInline } from "@/lib/markdown";
 import { pageAssets } from "../assets";
 import { SiteShell } from "../components/site-shell";
+import { heroFromSections } from "../lib/cms";
 import styles from "../site-pages.module.css";
 
 const stats = [
@@ -97,19 +100,23 @@ const stages = [
   ],
 ] as const;
 
-export function ApplyPage() {
+export async function ApplyPage() {
+  const hero = heroFromSections((await fetchPageContent("apply"))?.sections);
   return (
     <SiteShell active="Apply">
       <section className={`${styles.container} ${styles.applyHero}`}>
         <div className={styles.applyHeroCopy}>
           <h1>
-            Become a <em>Verified, Approved</em> Professional.
+            {hero.title ?? (
+              <>
+                Become a <em>Verified, Approved</em> Professional.
+              </>
+            )}
           </h1>
           <p>
-            Our application pipeline takes you from submission to marketplace
-            approval in roughly 30–45 days. Every step — assessment, scoring,
-            training, and mentoring is structured to set you up for success from
-            the first client interaction.
+            {hero.description
+              ? renderInline(hero.description)
+              : "Our application pipeline takes you from submission to marketplace approval in roughly 30–45 days. Every step — assessment, scoring, training, and mentoring is structured to set you up for success from the first client interaction."}
           </p>
           <div className={styles.applyActions}>
             <Link href="/signup" className={styles.applyPrimary}>
@@ -123,8 +130,8 @@ export function ApplyPage() {
         <div className={styles.applyCollage}>
           <div>
             <Image
-              src={pageAssets.applySite}
-              alt="Construction site scaffolding"
+              src={hero.imageUrl ?? pageAssets.applySite}
+              alt={hero.imageUrl ? "" : "Construction site scaffolding"}
               fill
               sizes="(max-width: 767px) 45vw, 17vw"
               priority

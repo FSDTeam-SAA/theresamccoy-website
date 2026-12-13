@@ -1,9 +1,17 @@
 import { fetchPageContent } from "@/features/marketplace/server";
-import { faqFromSections } from "../lib/faq";
+import { resolveFaq } from "../lib/faq";
 import { LandingFaq } from "./landing-faq";
 
-/** Server wrapper: shows admin-managed FAQs (CMS `home` → `faq`), else the defaults. */
+/** Admin-managed FAQs: CMS `faq` → `faq`, else `home` → `faq`, else the defaults. */
+export async function getFaqItems() {
+  const [faq, home] = await Promise.all([
+    fetchPageContent("faq"),
+    fetchPageContent("home"),
+  ]);
+  return resolveFaq(faq?.sections, home?.sections);
+}
+
+/** Server wrapper for the FAQ accordion used on the home, contact and profile pages. */
 export async function LandingFaqSection() {
-  const content = await fetchPageContent("home");
-  return <LandingFaq items={faqFromSections(content?.sections) ?? undefined} />;
+  return <LandingFaq items={await getFaqItems()} />;
 }

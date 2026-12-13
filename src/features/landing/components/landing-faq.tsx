@@ -11,7 +11,15 @@ import { assets } from "../constants";
 import { DEFAULT_FAQ, type FaqItem } from "../lib/faq";
 import styles from "../landing.module.css";
 
-export function LandingFaq({ items = DEFAULT_FAQ }: { items?: FaqItem[] }) {
+export function LandingFaq({
+  items = DEFAULT_FAQ,
+  headingLevel = 2,
+}: {
+  items?: FaqItem[];
+  /** 1 on the standalone FAQ page, where this is the main heading. */
+  headingLevel?: 1 | 2;
+}) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <section
       className={`${styles.content} ${styles.faq}`}
@@ -30,9 +38,9 @@ export function LandingFaq({ items = DEFAULT_FAQ }: { items?: FaqItem[] }) {
         </div>
       </div>
       <div className={styles.faqContent}>
-        <h2 id="faq-heading" className={styles.serifHeading}>
+        <Heading id="faq-heading" className={styles.serifHeading}>
           Frequently Asked Questions
-        </h2>
+        </Heading>
         <Accordion
           type="single"
           collapsible

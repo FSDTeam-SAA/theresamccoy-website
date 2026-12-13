@@ -2,10 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { LandingHeader } from "@/features/landing/components/landing-header";
+import { fetchPageContent } from "@/features/marketplace/server";
+import { renderInline } from "@/lib/markdown";
 import { Certification } from "@/features/landing/components/training";
 import { pageAssets } from "../assets";
 import { SiteShell } from "../components/site-shell";
 import { CourseCatalog, PricingPlans } from "../components/training-catalog";
+import { heroFromSections } from "../lib/cms";
 import styles from "../site-pages.module.css";
 
 const steps = [
@@ -75,12 +78,13 @@ const industries = [
   ],
 ] as const;
 
-export function TrainingPage() {
+export async function TrainingPage() {
+  const hero = heroFromSections((await fetchPageContent("training"))?.sections);
   return (
     <SiteShell active="Training" header={false}>
       <section className={styles.trainingHero}>
         <Image
-          src={pageAssets.trainingHero}
+          src={hero.imageUrl ?? pageAssets.trainingHero}
           alt=""
           fill
           sizes="100vw"
@@ -91,9 +95,13 @@ export function TrainingPage() {
         <LandingHeader active="Training" />
         <div className={styles.trainingHeroCopy}>
           <h1>
-            Training That&apos;s
-            <br />
-            <em>Built Around Your Score.</em>
+            {hero.title ?? (
+              <>
+                Training That&apos;s
+                <br />
+                <em>Built Around Your Score.</em>
+              </>
+            )}
             <Image
               src={pageAssets.trainingHeroLine}
               alt=""
@@ -103,9 +111,9 @@ export function TrainingPage() {
             />
           </h1>
           <p>
-            When you complete the assessment, your score determines your
-            starting path. Training isn&apos;t generic — it&apos;s assigned
-            based on your performance, gaps, and chosen specialization track.
+            {hero.description
+              ? renderInline(hero.description)
+              : "When you complete the assessment, your score determines your starting path. Training isn't generic — it's assigned based on your performance, gaps, and chosen specialization track."}
           </p>
         </div>
       </section>

@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import {
+  LegalPage,
+  legalMetadata,
+} from "@/features/site-pages/pages/legal-page";
+
+export function generateMetadata(): Promise<Metadata> {
+  return legalMetadata("terms");
+}
+
+export default function Page() {
+  return <LegalPage kind="terms" />;
+}

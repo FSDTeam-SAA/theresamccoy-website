@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getApiUrl } from "@/lib/api-url";
 import type {
   BookkeeperPage,
@@ -138,29 +139,44 @@ export async function fetchPlans(): Promise<Plan[]> {
   }
 }
 
-export type PageContent = {
-  slug: string;
-  published: boolean;
-  sections: {
-    key: string;
+export type ContentSection = {
+  key: string;
+  title?: string;
+  description?: string;
+  imageUrl?: string;
+  items?: {
     title?: string;
     description?: string;
     imageUrl?: string;
-    items?: {
-      title?: string;
-      description?: string;
-      imageUrl?: string;
-      linkUrl?: string;
-    }[];
+    linkUrl?: string;
   }[];
 };
+
+export type PageContent = {
+  slug: string;
+  published?: boolean;
+  sections: ContentSection[];
+};
+
+/** CMS pages the website reads; see docs/cms-content-keys.md for their sections. */
+export type ContentSlug =
+  | "home"
+  | "about"
+  | "training"
+  | "apply"
+  | "contact"
+  | "services"
+  | "faq"
+  | "privacy"
+  | "terms";
 
 /**
  * CMS page content (`GET /content/:slug`). Returns `null` while the page is
  * unpublished (404) or on any failure, so callers fall back to static copy.
+ * Memoised per request: the footer, page body and metadata share one read.
  */
-export async function fetchPageContent(
-  slug: "home" | "about" | "training" | "apply" | "contact" | "services",
+export const fetchPageContent = cache(async function fetchPageContent(
+  slug: ContentSlug,
 ): Promise<PageContent | null> {
   try {
     return (
@@ -169,4 +185,4 @@ export async function fetchPageContent(
   } catch {
     return null;
   }
-}
+});

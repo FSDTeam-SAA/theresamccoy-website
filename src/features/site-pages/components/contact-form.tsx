@@ -10,8 +10,6 @@ import styles from "../site-pages.module.css";
 import { errorMessage } from "@/features/auth/api/auth.api";
 import { submitContactMessage } from "../api/contact.api";
 
-export const CONTACT_EMAIL = "bookkeeper11@gmail.com";
-
 const schema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name").max(80),
   lastName: z.string().trim().min(1, "Enter your last name").max(80),
