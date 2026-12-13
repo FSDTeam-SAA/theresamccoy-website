@@ -7,7 +7,11 @@ import { renderInline } from "@/lib/markdown";
 import { Certification } from "@/features/landing/components/training";
 import { pageAssets } from "../assets";
 import { SiteShell } from "../components/site-shell";
-import { CourseCatalog, PricingPlans } from "../components/training-catalog";
+import {
+  CourseCatalog,
+  PricingPlans,
+  SpecializationTracks,
+} from "../components/training-catalog";
 import { heroFromSections } from "../lib/cms";
 import styles from "../site-pages.module.css";
 
@@ -261,6 +265,7 @@ export async function TrainingPage() {
         </div>
       </section>
       <CourseCatalog />
+      <SpecializationTracks />
       <PricingPlans />
       <Certification />
     </SiteShell>

@@ -107,6 +107,15 @@ export type CatalogCourse = {
   price?: number;
 };
 
+/** GET /track/public */
+export type PublicTrack = {
+  _id: string;
+  name: string;
+  description?: string;
+  photo?: string;
+  courseIds?: { _id: string; name: string; level?: string }[];
+};
+
 /** GET /subscribe */
 export type Plan = {
   _id: string;

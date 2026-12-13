@@ -5,6 +5,7 @@ import type {
   CatalogCourse,
   Plan,
   PublicBookkeeper,
+  PublicTrack,
   ReviewsResponse,
 } from "./types";
 
@@ -124,6 +125,17 @@ export async function fetchCatalog(): Promise<CatalogCourse[]> {
       (await publicGet<CatalogCourse[]>("/course/catalog/public", {}, 300))
         .data ?? []
     );
+  } catch {
+    return [];
+  }
+}
+
+/** Published specialization tracks (GET /track/public). Fails soft to `[]`. */
+export async function fetchTracks(): Promise<PublicTrack[]> {
+  try {
+    const data = (await publicGet<PublicTrack[]>("/track/public", {}, 300))
+      .data;
+    return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }

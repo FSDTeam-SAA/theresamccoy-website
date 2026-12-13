@@ -1,6 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Photo } from "@/features/marketplace/components/shared";
-import { fetchCatalog, fetchPlans } from "@/features/marketplace/server";
+import {
+  fetchCatalog,
+  fetchPlans,
+  fetchTracks,
+} from "@/features/marketplace/server";
+import type { PublicTrack } from "@/features/marketplace/types";
+import { isAllowedImageUrl } from "@/lib/remote-image";
 import styles from "../site-pages.module.css";
 
 const usd = (amount: number) =>
@@ -49,6 +56,65 @@ export async function CourseCatalog() {
       </p>
     </section>
   );
+}
+
+/** Presentational list of tracks; renders nothing when empty. */
+export function TrackList({ tracks }: { tracks: PublicTrack[] }) {
+  if (!tracks.length) return null;
+  return (
+    <section
+      className={`${styles.container} ${styles.catalog}`}
+      aria-labelledby="tracks-heading"
+    >
+      <h2 id="tracks-heading" className={styles.serifTitle}>
+        Specialization tracks
+      </h2>
+      <ul className={styles.catalogGrid}>
+        {tracks.map((track) => {
+          const courses = track.courseIds ?? [];
+          return (
+            <li key={track._id} className={styles.catalogCard}>
+              {isAllowedImageUrl(track.photo) ? (
+                <div className={styles.catalogPhoto}>
+                  <Image
+                    src={track.photo}
+                    alt={track.name}
+                    fill
+                    sizes="(max-width: 767px) 90vw, 320px"
+                  />
+                </div>
+              ) : null}
+              <div>
+                <h3>{track.name}</h3>
+                {track.description ? <p>{track.description}</p> : null}
+                <strong>
+                  {courses.length} {courses.length === 1 ? "course" : "courses"}
+                </strong>
+                {courses.length ? (
+                  <ul>
+                    {courses.map((course) => (
+                      <li key={course._id}>
+                        {course.name}
+                        {course.level ? ` (${course.level})` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+              <Link href="/signup">
+                Start the {track.name} track <span aria-hidden="true">→</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** Published tracks (GET /track/public). Hidden when the API fails or none exist. */
+export async function SpecializationTracks() {
+  return <TrackList tracks={await fetchTracks()} />;
 }
 
 /** Subscription plans (GET /subscribe). Renders nothing when none exist. */
