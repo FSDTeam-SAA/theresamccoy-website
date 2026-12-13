@@ -14,6 +14,7 @@ import "./globals.css";
 import MainProviders from "@/Providers/MainProviders";
 import Provider from "@/Providers/Provider";
 import { Toaster } from "sonner";
+import { openGraph, SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -66,9 +67,14 @@ const wix = Wix_Madefor_Text({
 });
 
 export const metadata: Metadata = {
-  title: "The Bookkeepers Marketplace | MyCPA OnCall",
-  description:
-    "Connect with assessed, trained, and approved bookkeeping professionals through MyCPA OnCall.",
+  metadataBase: new URL(siteUrl("/")),
+  title: `${SITE_NAME} | MyCPA OnCall`,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // No title/description here: pages without their own `openGraph` inherit
+  // their page title and description.
+  openGraph: openGraph(),
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({

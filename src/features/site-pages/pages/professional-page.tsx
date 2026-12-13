@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ShareLinks } from "@/components/share-links";
 import { Certification } from "@/features/landing/components/training";
 import { LandingFaqSection } from "@/features/landing/components/landing-faq-section";
 import { inviteHref, Photo } from "@/features/marketplace/components/shared";
+import { professionalJsonLd } from "@/features/marketplace/lib/seo";
 import {
   expertise,
   formatRating,
@@ -13,6 +15,8 @@ import type {
   PublicBookkeeper,
   ReviewsResponse,
 } from "@/features/marketplace/types";
+import { JsonLd } from "@/lib/json-ld";
+import { siteUrl } from "@/lib/site";
 import { pageAssets } from "../assets";
 import { SiteShell } from "../components/site-shell";
 import styles from "../site-pages.module.css";
@@ -28,6 +32,7 @@ export function ProfessionalPage({
   reviews: ReviewsResponse;
 }) {
   const name = fullName(b);
+  const url = siteUrl(`/marketplace/${b._id}`);
   const first = b.firstName || "this bookkeeper";
   const skills = expertise(b, 24);
   const { averageRating, totalReviews } = reviews.summary;
@@ -47,6 +52,7 @@ export function ProfessionalPage({
   ];
   return (
     <SiteShell active="Marketplace">
+      <JsonLd data={professionalJsonLd(b, reviews, url)} />
       <div className={`${styles.container} ${styles.profile}`}>
         <section className={`${styles.profilePanel} ${styles.profileHeader}`}>
           <div className={styles.profileIdentity}>
@@ -96,6 +102,10 @@ export function ProfessionalPage({
             </div>
           ) : null}
         </section>
+        <ShareLinks
+          url={url}
+          title={`${name}${b.professionalTitle ? `, ${b.professionalTitle}` : ""}`}
+        />
         {b.professionalBio || b.ownWordsQuote ? (
           <section className={styles.profilePanel}>
             <h2>ABOUT</h2>

@@ -112,6 +112,32 @@ describe("PostView", () => {
       container.querySelector('script[type="application/ld+json"]')?.innerHTML,
     ).not.toContain("</script>");
   });
+
+  it("optimises covers from allowed hosts and offers share links", () => {
+    const { container } = render(
+      <PostView
+        post={{
+          _id: "2",
+          title: "Close faster",
+          slug: "close-faster",
+          type: "article",
+          coverUrl: "https://res.cloudinary.com/demo/cover.jpg",
+          body: "Text",
+        }}
+      />,
+    );
+    expect(container.querySelector("img")?.getAttribute("src")).toContain(
+      "/_next/image?url=https%3A%2F%2Fres.cloudinary.com",
+    );
+    expect(
+      screen.getByRole("link", {
+        name: "Share on LinkedIn (opens in new tab)",
+      }),
+    ).toHaveAttribute(
+      "href",
+      expect.stringContaining(encodeURIComponent("/blog/close-faster")),
+    );
+  });
 });
 
 describe("NewsletterSignup", () => {

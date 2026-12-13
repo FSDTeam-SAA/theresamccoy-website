@@ -1,5 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
+import { ShareLinks } from "@/components/share-links";
+import { JsonLd } from "@/lib/json-ld";
 import { Markdown } from "@/lib/markdown";
+import { isAllowedImageUrl } from "@/lib/remote-image";
+import { SITE_NAME, siteUrl } from "@/lib/site";
 import type { Post } from "../server";
 
 const dateFormat = (value?: string) =>
@@ -16,6 +21,7 @@ const https = (url?: string) =>
 export function PostView({ post }: { post: Post }) {
   const cover = https(post.coverUrl);
   const download = https(post.resourceUrl);
+  const url = siteUrl(`/blog/${post.slug}`);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -24,17 +30,14 @@ export function PostView({ post }: { post: Post }) {
     datePublished: post.publishedAt,
     dateModified: post.updatedAt ?? post.publishedAt,
     image: cover,
+    url,
+    mainEntityOfPage: url,
+    publisher: { "@type": "Organization", name: SITE_NAME },
   };
 
   return (
     <article className="mx-auto w-full max-w-[760px] px-4 py-12 sm:px-6">
-      {/* Static JSON-LD built from our own fields; `<` is escaped so a title can't close the script tag. */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd data={jsonLd} />
       <Link
         href={post.type === "resource" ? "/resources" : "/blog"}
         className="text-[14px] underline"
@@ -53,7 +56,17 @@ export function PostView({ post }: { post: Post }) {
           <p className="text-[18px] text-[#4d5a6d]">{post.excerpt}</p>
         ) : null}
       </header>
-      {cover ? (
+      {cover && isAllowedImageUrl(cover) ? (
+        <Image
+          src={cover}
+          alt=""
+          width={1520}
+          height={840}
+          sizes="(max-width: 800px) 100vw, 760px"
+          className="mt-8 h-auto max-h-[420px] w-full rounded-2xl object-cover"
+        />
+      ) : cover ? (
+        // Hosts next/image isn't configured for (see next.config.ts) stay a plain img.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={cover}
@@ -90,6 +103,7 @@ export function PostView({ post }: { post: Post }) {
           ))}
         </ul>
       ) : null}
+      <ShareLinks url={url} title={post.title} className="mt-10" />
     </article>
   );
 }

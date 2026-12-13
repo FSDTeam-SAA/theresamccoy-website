@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { isAllowedImageUrl } from "@/lib/remote-image";
 import type { PostPage } from "../server";
 
 const dateFormat = (value?: string) =>
@@ -47,7 +49,17 @@ export function PostList({
               key={post._id}
               className="flex flex-col overflow-hidden rounded-2xl border border-[#e3eae7] bg-white shadow-sm"
             >
-              {image ? (
+              {image && isAllowedImageUrl(image) ? (
+                <Image
+                  src={image}
+                  alt=""
+                  width={800}
+                  height={352}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+                  className="h-44 w-full object-cover"
+                />
+              ) : image ? (
+                // Hosts next/image isn't configured for (see next.config.ts) stay a plain img.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={image}
