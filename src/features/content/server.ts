@@ -71,10 +71,16 @@ export async function fetchPost(slug: string): Promise<Post | null> {
   }
 }
 
+export type CertificateStatus = "valid" | "expiring" | "expired";
+
 export type CertificateCheck =
   | { valid: false }
   | {
+      /** `true` means the certificate is genuine, even when expired. */
       valid: true;
+      status?: CertificateStatus;
+      expiresAt?: string | null;
+      kind?: "track";
       certificateID: string;
       title: string;
       holderName: string;

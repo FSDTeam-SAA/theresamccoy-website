@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CertificateResult } from "@/features/content/components/certificate-result";
 import { VerifyForm } from "@/features/content/components/verify-form";
 import {
   normalizeCertificateId,
@@ -11,13 +12,6 @@ export const metadata: Metadata = {
   title: "Certificate verification | The Bookkeepers Marketplace",
   robots: { index: false },
 };
-
-const date = (value: string) =>
-  new Date(value).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
 
 export default async function Page({
   params,
@@ -47,58 +41,8 @@ export default async function Page({
             We couldn’t check this certificate right now. Please try again in a
             few minutes.
           </p>
-        ) : result.valid ? (
-          <div
-            role="status"
-            className="rounded-2xl border border-[#a0ce97] bg-[#effff1] p-6"
-          >
-            <p className="text-[18px] font-semibold text-[#00832c]">
-              ✓ This certificate is genuine
-            </p>
-            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[16px]">
-              <dt className="text-[#4d5a6d]">Awarded to</dt>
-              <dd className="font-medium text-[#102a2b]">
-                {result.holderName || "—"}
-              </dd>
-              <dt className="text-[#4d5a6d]">Course</dt>
-              <dd className="text-[#102a2b]">
-                {result.courseName ?? result.title}
-              </dd>
-              {result.instructor ? (
-                <>
-                  <dt className="text-[#4d5a6d]">Instructor</dt>
-                  <dd className="text-[#102a2b]">{result.instructor}</dd>
-                </>
-              ) : null}
-              <dt className="text-[#4d5a6d]">Issued</dt>
-              <dd className="text-[#102a2b]">{date(result.issueDate)}</dd>
-              <dt className="text-[#4d5a6d]">Certificate ID</dt>
-              <dd className="font-mono text-[#102a2b]">
-                {result.certificateID}
-              </dd>
-            </dl>
-          </div>
         ) : (
-          <div
-            role="alert"
-            className="rounded-2xl border border-[#ff9f94] bg-[#fff0ee] p-6"
-          >
-            <p className="text-[18px] font-semibold text-[#b91c1c]">
-              We couldn’t verify this certificate
-            </p>
-            <p className="mt-2 text-[16px] text-[#4d5a6d]">
-              {shownId ? (
-                <>
-                  No certificate matches{" "}
-                  <span className="font-mono">{shownId}</span>.
-                </>
-              ) : (
-                "That ID doesn’t look right."
-              )}{" "}
-              Check the ID and try again, or contact us if you think this is a
-              mistake.
-            </p>
-          </div>
+          <CertificateResult result={result} shownId={shownId} />
         )}
         <VerifyForm initial={shownId} />
         <Link href="/contact" className="text-[14px] underline">
